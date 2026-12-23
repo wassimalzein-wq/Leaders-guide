@@ -306,7 +306,7 @@ nav.toc{position:sticky!important;top:0;z-index:20;box-shadow:0 2px 10px #0001}
 nav.toc a.on{background:var(--pc,var(--red));color:#fff;font-weight:700}
 #here{font-size:13.5px;color:var(--mut);padding:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #here b{color:var(--pc,var(--red))}
-#prog{position:absolute;inset-inline-start:0;bottom:-1px;height:3px;background:var(--pc,var(--red));width:0}
+#prog{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--pc,var(--red));transform:scaleX(0);transform-origin:right;will-change:transform}
 nav.toc .w.here-w{display:block;padding-block:0}
 html{scroll-padding-top:110px}
 .part{background:var(--pc,var(--navy))!important;padding:56px 0 40px!important;margin-top:60px;position:relative}
@@ -865,17 +865,23 @@ parts.forEach((p,pi)=>{
 });
 const extra=[['pictures','قراءة الصور'],['quiz','اختبر نفسك']].map(([id,t])=>({el:document.getElementById(id),pi:-1,t,id})).filter(x=>x.el);
 const here=document.getElementById('here'),prog=document.getElementById('prog'),nav=document.querySelector('nav.toc');
-let last='';
+let last='',pos=[],row=nav.querySelector('.w');
+const all=[...marks,...extra];
+const measure=()=>{pos=all.map(m=>({m,y:m.el.getBoundingClientRect().top+scrollY})).sort((a,b)=>a.y-b.y)};
 const upd=()=>{const y=scrollY+190;let cur=null;
- for(const m of [...marks,...extra])if(m.el.getBoundingClientRect().top+scrollY<=y&&(!cur||m.el.getBoundingClientRect().top+scrollY>=cur.el.getBoundingClientRect().top+scrollY))cur=m;
+ for(const p of pos){if(p.y<=y)cur=p.m;else break}
  let txt='',col='',key='';
  if(cur&&cur.pi>=0){const p=parts[cur.pi];col=PCOL[cur.pi%PCOL.length];txt=`<b>الجزء ${ORD[cur.pi]}: ${p.querySelector('h2').textContent}</b>${cur.t?' › '+cur.t:''}`;key=p.id}
  else if(cur&&cur.id){txt=`<b>${cur.t}</b>`;key=cur.id;col='#c8102e'}
- if(txt!==last){here.innerHTML=txt||'&nbsp;';last=txt}
- nav.style.setProperty('--pc',col||'#c8102e');
- navA.forEach(a=>{const on=a.getAttribute('href')==='#'+key;if(on!==a.classList.contains('on')){a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'center'})}});
- const h=document.documentElement.scrollHeight-innerHeight;prog.style.width=(h>0?scrollY/h*100:0)+'%'};
-let tk=false;addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{upd();tk=false})}},{passive:true});addEventListener('resize',upd);upd();
+ if(txt!==last){here.innerHTML=txt||'&nbsp;';last=txt;nav.style.setProperty('--pc',col||'#c8102e');
+  navA.forEach(a=>{const on=a.getAttribute('href')==='#'+key;if(on!==a.classList.contains('on')){a.classList.toggle('on',on);
+   if(on){const r=a.getBoundingClientRect(),cr=row.getBoundingClientRect();row.scrollBy({left:(r.left+r.width/2)-(cr.left+cr.width/2),behavior:'auto'})}}})}
+ const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${h>0?scrollY/h:0})`};
+let tk=false;addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{upd();tk=false})}},{passive:true});
+let mt;const remeasure=()=>{clearTimeout(mt);mt=setTimeout(()=>{measure();upd()},150)};
+addEventListener('resize',remeasure);addEventListener('load',remeasure);document.addEventListener('toggle',remeasure,true);
+try{new ResizeObserver(remeasure).observe(document.body)}catch(e){}
+measure();upd();
 }
 
 }
