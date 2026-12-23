@@ -71,7 +71,7 @@ nav.toc a:hover{background:var(--yel);color:#16233f}
 </header>
 <nav class="toc" aria-label="أجزاء الدليل"><div class="w">
  <a href="#general">1. عموميات</a><a href="#rules">2. القوانين والأنظمة</a><a href="#ceremonies">3. المراسم</a><a href="#stages">4. المراحل الأربعة</a><a href="#finance">5. النظام المالي</a><a href="#technical">6. تعليمات تقنية</a><a href="#info">7. معلومات عامة</a><a href="#pictures">قراءة الصور</a><a href="#quiz">اختبر نفسك</a>
-</div></nav>
+</div><div class="w here-w"><div id="here" aria-live="polite"></div></div><i id="prog"></i></nav>
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
 .box{background:var(--card);border-radius:16px;padding:22px}
@@ -299,6 +299,36 @@ nav.toc a:hover{background:var(--yel);color:#16233f}
 .pk button{display:flex;align-items:center;gap:6px;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:4px 8px;font-size:14px}
 .pk button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
 .pk i{flex:none;width:12px;height:26px;border-radius:2px;border:1px solid #0004}.pk svg{flex:none}
+</style>
+<style>
+/* clearer navigation between parts and topics */
+nav.toc{position:sticky!important;top:0;z-index:20;box-shadow:0 2px 10px #0001}
+@media(max-width:900px){nav.toc{position:sticky!important}}
+nav.toc a.on{background:var(--pc,var(--red));color:#fff;font-weight:700}
+#here{font-size:13.5px;color:var(--mut);padding:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#here b{color:var(--pc,var(--red))}
+#prog{position:absolute;inset-inline-start:0;bottom:-1px;height:3px;background:var(--pc,var(--red));width:0}
+nav.toc .w.here-w{display:block;padding-block:0}
+html{scroll-padding-top:110px}
+.part{background:var(--pc,var(--navy))!important;padding:56px 0 40px!important;margin-top:60px;position:relative}
+.part:first-of-type{margin-top:0}
+.part .w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:center}
+.part .num{grid-row:span 3;font:700 clamp(64px,12vw,120px)/.9 "Reem Kufi",sans-serif;color:#ffffff40}
+.part small{color:#fff!important;opacity:.9;font-size:16px!important;letter-spacing:0}
+.part h2{font-size:clamp(32px,5.5vw,52px)!important}
+.part .pmini{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.part .pmini a{color:#fff;text-decoration:none;border:1px solid #ffffff80;border-radius:99px;padding:6px 12px;font-size:14px;min-height:36px;display:inline-flex;align-items:center}
+.part .pmini a:hover{background:#fff;color:var(--pc)}
+.part.dark small,.part.dark h2,.part.dark p,.part.dark .pmini a{color:#16233f!important}.part.dark .num{color:#16233f30}.part.dark .pmini a{border-color:#16233f60}
+@media(max-width:560px){.part .w{grid-template-columns:1fr}.part .num{grid-row:auto;font-size:56px}.part .pmini{grid-column:1}}
+.sub{padding-top:0!important;margin-top:44px;border-top:1px solid var(--line);position:relative}
+.sub:first-child{margin-top:28px}
+.sub>h3{display:flex!important;align-items:center;gap:12px;border:0!important;margin:-1px 0 18px!important;padding:12px 0 0!important;font-size:clamp(22px,3vw,28px)}
+.sub>h3::before{content:attr(data-n);flex:none;font:700 15px/1 "IBM Plex Sans Arabic",sans-serif;background:var(--pc,var(--red));color:#fff;border-radius:8px;padding:7px 10px;margin-top:2px}
+.dark-pc .sub>h3::before{color:#16233f}
+.sub::before{content:"";position:absolute;top:-1px;inset-inline-start:0;width:90px;height:4px;background:var(--pc,var(--red));border-radius:0 0 4px 4px}
+.endp{margin:56px 0 0;padding:18px 20px;border-radius:14px;border:2px dashed var(--pc,var(--line));display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:15px}
+.endp a{color:var(--pc,var(--red));font-weight:700;text-decoration:none}
 </style>
 <style>
 .part{background:var(--navy);color:#fff;padding:34px 0 30px}
@@ -811,6 +841,40 @@ const drawQ=()=>{const q=QZ[qi];done=false;$('qn').textContent=`السؤال ${q
 $('qo').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||done)return;done=true;const q=QZ[qi],ok=+b.dataset.o===q[2];if(ok)sc++;b.classList.add(ok?'ok':'no');$('qo').children[q[2]].classList.add('ok');$('qf').textContent=(ok?'صحيح. ':'ليس تماماً. ')+q[3];$('qsc').textContent=`النتيجة: ${sc}`};
 $('qx').onclick=()=>{if(qi===QZ.length-1){$('qq').textContent=`أجبت ${sc} من ${QZ.length} إجابة صحيحة. ${sc>=8?'قائد مستعد!':'راجع الأقسام وحاول مجدداً.'}`;$('qo').innerHTML='';$('qf').textContent='';$('qx').textContent='أعد الاختبار';qi=-1;sc=0;return}qi++;drawQ()};
 drawQ();
+/* part/topic wayfinding */
+{
+const PCOL=['#c8102e','#1a7a3a','#16233f','#b7791f','#2f6fd6','#7d1935','#4b3f8a'];
+const DARK=[];
+const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع'];
+const parts=[...document.querySelectorAll('.part')];
+const navA=[...document.querySelectorAll('nav.toc a')];
+const marks=[];
+parts.forEach((p,pi)=>{
+ const col=PCOL[pi%PCOL.length];p.style.setProperty('--pc',col);
+ const sec=p.nextElementSibling;if(sec){sec.style.setProperty('--pc',col)}
+ const w=p.querySelector('.w');w.insertAdjacentHTML('afterbegin',`<div class="num">${pi+1}</div>`);
+ const subs=sec?[...sec.querySelectorAll('.sub')]:[];
+ const title=p.querySelector('h2').textContent;
+ subs.forEach((sb,si)=>{const h=sb.querySelector(':scope>h3');if(!h)return;if(!sb.id)sb.id=`p${pi+1}-${si+1}`;h.dataset.n=`${pi+1}.${si+1}`;marks.push({el:sb,pi,t:h.textContent})});
+ if(subs.length)w.insertAdjacentHTML('beforeend',`<div class="pmini">${subs.map(sb=>`<a href="#${sb.id}">${sb.querySelector(':scope>h3')?.textContent||''}</a>`).join('')}</div>`);
+ marks.push({el:p,pi,t:'',top:true});
+ if(sec){const nx=parts[pi+1];const inner=sec.querySelector('.w')||sec;inner.insertAdjacentHTML('beforeend',`<div class="endp"><span>نهاية الجزء ${ORD[pi]}: <b>${title}</b></span>${nx?`<a href="#${nx.id}">التالي: الجزء ${ORD[pi+1]}، ${nx.querySelector('h2').textContent} ↓</a>`:`<a href="#pictures">التالي: عدسة على صور الدليل ↓</a>`}</div>`)}
+});
+const extra=[['pictures','قراءة الصور'],['quiz','اختبر نفسك']].map(([id,t])=>({el:document.getElementById(id),pi:-1,t,id})).filter(x=>x.el);
+const here=document.getElementById('here'),prog=document.getElementById('prog'),nav=document.querySelector('nav.toc');
+let last='';
+const upd=()=>{const y=scrollY+190;let cur=null;
+ for(const m of [...marks,...extra])if(m.el.getBoundingClientRect().top+scrollY<=y&&(!cur||m.el.getBoundingClientRect().top+scrollY>=cur.el.getBoundingClientRect().top+scrollY))cur=m;
+ let txt='',col='',key='';
+ if(cur&&cur.pi>=0){const p=parts[cur.pi];col=PCOL[cur.pi%PCOL.length];txt=`<b>الجزء ${ORD[cur.pi]}: ${p.querySelector('h2').textContent}</b>${cur.t?' › '+cur.t:''}`;key=p.id}
+ else if(cur&&cur.id){txt=`<b>${cur.t}</b>`;key=cur.id;col='#c8102e'}
+ if(txt!==last){here.innerHTML=txt||'&nbsp;';last=txt}
+ nav.style.setProperty('--pc',col||'#c8102e');
+ navA.forEach(a=>{const on=a.getAttribute('href')==='#'+key;if(on!==a.classList.contains('on')){a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'center'})}});
+ const h=document.documentElement.scrollHeight-innerHeight;prog.style.width=(h>0?scrollY/h*100:0)+'%'};
+let tk=false;addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{upd();tk=false})}},{passive:true});addEventListener('resize',upd);upd();
+}
+
 }
 </script>
 </body>
